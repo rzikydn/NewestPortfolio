@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://rzikydn.my.id/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://rzikydn.my.id/images/profile/PP1-avatar.webp</image:loc>
+      <image:title>Wildan Rizky Wijaya - Backend &amp; DevOps Engineer</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://rzikydn.my.id/images/projects/Portfolio1.webp</image:loc>
+      <image:title>Ilmuprogram Community Portal - Wildan Rizky Wijaya</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://rzikydn.my.id/images/projects/Portfolio2.webp</image:loc>
+      <image:title>Mirov Internal Workspace - Wildan Rizky Wijaya</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://rzikydn.my.id/images/projects/Portfolio3.jpeg</image:loc>
+      <image:title>Integration Cache Layer for InJourney Airports - Wildan Rizky Wijaya</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://rzikydn.my.id/images/projects/Portfolio4.webp</image:loc>
+      <image:title>Academic &amp; CBT Portal for Al Azhar Jaya Indonesia - Wildan Rizky Wijaya</image:title>
+    </image:image>
+  </url>
+</urlset>
