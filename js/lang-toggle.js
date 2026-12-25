@@ -68,11 +68,11 @@
       },
       projects: {
         ilmuprogram: {
-          title: "Ilmuprogram - Building a web portal",
+          title: "Ilmuprogram: Building a web portal",
           desc: "Built the community portal replacing Google Forms with PDP-compliant signup, 8 chapter pages, and QR check-in."
         },
         mirov: {
-          title: "Mirov - Building an internal workspace",
+          title: "Mirov: Building an internal workspace",
           desc: "Built BSMR's internal workspace with color-coded notes, custom CSV/Excel tables, 3 access roles, and activity history."
         },
         injourney: {
@@ -159,11 +159,11 @@
       },
       projects: {
         ilmuprogram: {
-          title: "Ilmuprogram - Membangun portal web",
+          title: "Ilmuprogram: Membangun portal web",
           desc: "Membangun portal komunitas pengganti Google Forms dengan pendaftaran patuh PDP, 8 halaman chapter, dan check-in QR."
         },
         mirov: {
-          title: "Mirov - Membangun workspace internal",
+          title: "Mirov: Membangun workspace internal",
           desc: "Membangun workspace internal BSMR dengan catatan berkode warna, tabel CSV/Excel kustom, 3 role akses, dan riwayat aktivitas."
         },
         injourney: {
