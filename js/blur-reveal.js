@@ -182,4 +182,43 @@
       io.observe(el);
     });
   });
+
+  window.__srBlurRefresh = function () {
+    var freshRole = document.querySelector(".E0kJGG_profileRole");
+    var freshExp = document.getElementById("experience-heading");
+    var freshWork = document.getElementById("selected-work");
+    var freshBios = document.querySelectorAll(".E0kJGG_biography > p");
+
+    function unwrapBlurSegs(el) {
+      if (!el) return;
+      var segs = el.querySelectorAll(".sr-blur-seg");
+      segs.forEach(function (seg) {
+        if (seg.parentNode) {
+          seg.parentNode.replaceChild(document.createTextNode(seg.textContent), seg);
+        }
+      });
+      el.normalize();
+    }
+
+    function resplit(el, fn, delay) {
+      if (!el) return;
+      var wasIn = el.classList.contains("sr-blur-in");
+      unwrapBlurSegs(el);
+      delete el.dataset.blurInit;
+      fn(el, delay);
+      var rect = el.getBoundingClientRect();
+      if (wasIn || (rect.top < window.innerHeight && rect.bottom > 0)) {
+        el.classList.add("sr-blur-in");
+      } else {
+        io.observe(el);
+      }
+    }
+
+    resplit(freshRole, splitTextChars, 0.22);
+    resplit(freshExp, splitTextChars, 0);
+    resplit(freshWork, splitTextChars, 0);
+    freshBios.forEach(function (p, i) {
+      resplit(p, splitWordsPreserveMarkup, 0.32 + i * 0.14);
+    });
+  };
 })();

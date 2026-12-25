@@ -136,4 +136,27 @@
       io.observe(block);
     });
   });
+
+  window.__srRandRefresh = function () {
+    var blocks = document.querySelectorAll(".E0kJGG_project .E0kJGG_projectDetails");
+    blocks.forEach(function (block) {
+      var heading = block.querySelector(".E0kJGG_projectHeading h3");
+      var desc = block.querySelector(".E0kJGG_projectDescription");
+      var wasHeadingIn = heading && heading.classList.contains("sr-rand-in");
+      var wasDescIn = desc && desc.classList.contains("sr-rand-in");
+      if (heading) {
+        delete heading.dataset.randInit;
+        applyRandomizedChars(heading, 0.08);
+      }
+      if (desc) {
+        delete desc.dataset.randInit;
+        applyRandomizedWords(desc, 0.22);
+      }
+      var rect = block.getBoundingClientRect();
+      var inView = rect.top < window.innerHeight && rect.bottom > 0;
+      if ((wasHeadingIn || inView) && heading) heading.classList.add("sr-rand-in");
+      if ((wasDescIn || inView) && desc) desc.classList.add("sr-rand-in");
+      if (!wasHeadingIn && !inView) io.observe(block);
+    });
+  };
 })();

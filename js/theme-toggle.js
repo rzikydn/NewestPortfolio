@@ -6,12 +6,19 @@
     return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
   }
 
+  function getLang() {
+    return root.getAttribute("data-lang") === "id" ? "id" : "en";
+  }
+
   function syncButton(theme) {
     var btn = document.getElementById("theme-toggle");
     if (!btn) return;
     var isDark = theme === "dark";
+    var isId = getLang() === "id";
     btn.setAttribute("aria-pressed", isDark ? "true" : "false");
-    var label = isDark ? "Switch to light theme" : "Switch to dark theme";
+    var label = isId
+      ? (isDark ? "Ganti ke tema terang" : "Ganti ke tema gelap")
+      : (isDark ? "Switch to light theme" : "Switch to dark theme");
     btn.setAttribute("aria-label", label);
     btn.setAttribute("title", label);
   }
@@ -33,6 +40,12 @@
   window.addEventListener("load", function () {
     syncButton(getTheme());
   });
+
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(function () {
+      syncButton(getTheme());
+    }).observe(root, { attributes: true, attributeFilter: ["data-lang"] });
+  }
 
   var nav = document.getElementById("main-navigation");
   if (nav && typeof MutationObserver !== "undefined") {

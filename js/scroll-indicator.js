@@ -1,24 +1,28 @@
 (function () {
   var DEFINITIONS = [
-    { id: "intro", title: "Introduction", level: 2, selector: ".E0kJGG_introduction" },
-    { id: "github", title: "GitHub", level: 2, selector: "#github-contributions" },
-    { id: "experience", title: "Experience", level: 2, selector: ".E0kJGG_experience" },
-    { id: "selected-work", title: "Selected Work", level: 2, selector: ".E0kJGG_work" },
-    { id: "ilmuprogram", title: "Ilmuprogram", level: 3, selector: ".E0kJGG_project:nth-of-type(1)" },
-    { id: "mirov", title: "Mirov", level: 3, selector: ".E0kJGG_project:nth-of-type(2)" },
-    { id: "injourney", title: "InJourney", level: 3, selector: ".E0kJGG_project:nth-of-type(3)" },
-    { id: "al-azhar", title: "Al Azhar", level: 3, selector: ".E0kJGG_project:nth-of-type(4)" },
-    { id: "contact", title: "Contact", level: 2, selector: ".E0kJGG_cta" }
+    { id: "intro", title: "Introduction", titleId: "Pengantar", level: 2, selector: ".E0kJGG_introduction" },
+    { id: "github", title: "GitHub", titleId: "GitHub", level: 2, selector: "#github-contributions" },
+    { id: "experience", title: "Experience", titleId: "Pengalaman", level: 2, selector: ".E0kJGG_experience" },
+    { id: "selected-work", title: "Selected Work", titleId: "Karya Pilihan", level: 2, selector: ".E0kJGG_work" },
+    { id: "ilmuprogram", title: "Ilmuprogram", titleId: "Ilmuprogram", level: 3, selector: ".E0kJGG_project:nth-of-type(1)" },
+    { id: "mirov", title: "Mirov", titleId: "Mirov", level: 3, selector: ".E0kJGG_project:nth-of-type(2)" },
+    { id: "injourney", title: "InJourney", titleId: "InJourney", level: 3, selector: ".E0kJGG_project:nth-of-type(3)" },
+    { id: "al-azhar", title: "Al Azhar", titleId: "Al Azhar", level: 3, selector: ".E0kJGG_project:nth-of-type(4)" },
+    { id: "contact", title: "Contact", titleId: "Kontak", level: 2, selector: ".E0kJGG_cta" }
   ];
 
   var sections = [];
   DEFINITIONS.forEach(function (def) {
     var target = document.querySelector(def.selector);
     if (target && (def.level === 2 || def.level === 3)) {
-      sections.push({ id: def.id, title: def.title, level: def.level, el: target });
+      sections.push({ id: def.id, title: def.title, titleId: def.titleId, level: def.level, el: target });
     }
   });
   if (!sections.length) return;
+
+  function isIdLang() {
+    return document.documentElement.getAttribute("data-lang") === "id";
+  }
 
   var TOTAL_TICKS = 60;
   var LAST_TICK = TOTAL_TICKS - 1;
@@ -69,7 +73,7 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "nx-si-label";
-    btn.textContent = sec.title;
+    btn.textContent = isIdLang() ? sec.titleId : sec.title;
     btn.addEventListener("click", function () {
       scrollToSection(idx);
     });
@@ -184,8 +188,44 @@
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", function () {
-    setActive(computeActiveFromScroll());
+    function syncLangLabels() {
+    var isId = isIdLang();
+    aside.setAttribute("aria-label", isId ? "Indikator gulir bagian" : "Section scroll indicator");
+    for (var i = 0; i < sections.length; i++) {
+      if (labelBtns[i]) {
+        labelBtns[i].textContent = isId ? sections[i].titleId : sections[i].title;
+      }
+    }
+  }
+
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(syncLangLabels).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-lang"]
+    });
+  }
+
+  syncLangLabels();
+  setActive(computeActiveFromScroll());
   });
 
+  function syncLangLabels() {
+    var isId = isIdLang();
+    aside.setAttribute("aria-label", isId ? "Indikator gulir bagian" : "Section scroll indicator");
+    for (var i = 0; i < sections.length; i++) {
+      if (labelBtns[i]) {
+        labelBtns[i].textContent = isId ? sections[i].titleId : sections[i].title;
+      }
+    }
+  }
+
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(syncLangLabels).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-lang"]
+    });
+  }
+
+  syncLangLabels();
   setActive(computeActiveFromScroll());
 })();

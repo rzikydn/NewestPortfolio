@@ -3,9 +3,12 @@
   var DAY_MS = 86400000;
   var WEEK_MS = 7 * DAY_MS;
   var WEEKS = 53;
-  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  var WEEKDAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MONTHS_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  var MONTH_FULL_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var MONTH_FULL_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  var WEEKDAY_FULL_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var WEEKDAY_FULL_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
   var LIGHT_COLORS = ["#d1fae5", "#86efac", "#22c55e", "#166534"];
   var LIGHT_EMPTY = "#eae9e6";
   var DARK_COLORS = ["#064e3b", "#15803d", "#22c55e", "#4ade80"];
@@ -94,18 +97,27 @@
     return Math.max(1, Math.min(levels, Math.round((band / thresholds.length) * levels)));
   }
 
+  function isIdLang() {
+    return document.documentElement.getAttribute("data-lang") === "id";
+  }
+
   function formatNum(n) {
-    return n.toLocaleString("en-US");
+    return n.toLocaleString(isIdLang() ? "id-ID" : "en-US");
   }
 
   function formatShortDate(dateStr) {
     var d = parseIsoDate(dateStr);
-    return MONTHS[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear();
+    if (isIdLang()) {
+      return d.getUTCDate() + " " + MONTHS_ID[d.getUTCMonth()] + " " + d.getUTCFullYear();
+    }
+    return MONTHS_EN[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear();
   }
 
   function formatAriaDate(dateStr) {
     var d = parseIsoDate(dateStr);
-    return WEEKDAY_FULL[d.getUTCDay()] + ", " + d.getUTCDate() + " " + MONTH_FULL[d.getUTCMonth()] + " " + d.getUTCFullYear();
+    var days = isIdLang() ? WEEKDAY_FULL_ID : WEEKDAY_FULL_EN;
+    var months = isIdLang() ? MONTH_FULL_ID : MONTH_FULL_EN;
+    return days[d.getUTCDay()] + ", " + d.getUTCDate() + " " + months[d.getUTCMonth()] + " " + d.getUTCFullYear();
   }
 
   function el(tag, className, text) {
@@ -160,6 +172,8 @@
     closeTooltip();
 
     var dark = isDarkTheme();
+    var isId = isIdLang();
+    var months = isId ? MONTHS_ID : MONTHS_EN;
     var colors = dark ? DARK_COLORS : LIGHT_COLORS;
     var emptyColor = dark ? DARK_EMPTY : LIGHT_EMPTY;
     var accent = colors[colors.length - 1];
@@ -167,7 +181,7 @@
     var to = state.contributions[state.contributions.length - 1].date;
     var range = activityRange(state.contributions, to, WEEKS);
     var stats = activityStats(range.days);
-    var within = "in the last year";
+    var within = isId ? "setahun ini" : "in the last year";
 
     var byDate = new Map();
     for (var i = 0; i < range.days.length; i++) {
@@ -194,7 +208,7 @@
       var colDate = new Date(Math.max(colTs, startTs));
       var m = colDate.getUTCMonth();
       if (m !== prevMonth) {
-        columnLabels.push({ column: col, text: MONTHS[m] });
+        columnLabels.push({ column: col, text: months[m] });
         prevMonth = m;
       }
       for (var row = 0; row < 7; row++) {
@@ -237,7 +251,7 @@
     var scrollWrap = el("div", "github-activity-scroll");
     var heatmapEl = el("div", "heatmap");
     heatmapEl.setAttribute("role", "group");
-    heatmapEl.setAttribute("aria-label", "GitHub contributions for " + USERNAME + ", " + within);
+    heatmapEl.setAttribute("aria-label", (isId ? "Kontribusi GitHub untuk " : "GitHub contributions for ") + USERNAME + ", " + within);
     heatmapEl.setAttribute("data-heatmap-theme", dark ? "dark" : "light");
 
     var bodyEl = el("div", "heatmap__body");
@@ -265,8 +279,8 @@
     slots.forEach(function (slot, sIdx) {
       var level = levelForValue(slot.count, thresholds, 4);
       var fill = level === 0 ? emptyColor : colors[level - 1];
-      var unit = slot.count === 1 ? "contribution" : "contributions";
-      var tipText = formatNum(slot.count) + " " + unit + " on " + formatShortDate(slot.date);
+      var unit = isId ? "kontribusi" : (slot.count === 1 ? "contribution" : "contributions");
+      var tipText = formatNum(slot.count) + " " + unit + (isId ? " pada " : " on ") + formatShortDate(slot.date);
 
       var slotNode = el("div", "heatmap__cell-slot");
       slotNode.style.left = Math.round(slot.column * STRIDE * 10) / 10 + "px";
@@ -324,7 +338,7 @@
     var summary = el("p", "ga-summary");
     var countSpan = el("span", "ga-summary-count", formatNum(stats.total));
     summary.appendChild(countSpan);
-    summary.appendChild(document.createTextNode(" contributions " + within + " on "));
+    summary.appendChild(document.createTextNode((isId ? " kontribusi " : " contributions ") + within + (isId ? " di " : " on ")));
     var handleLink = el("a", "ga-handle", "@" + USERNAME);
     handleLink.href = "https://github.com/" + USERNAME;
     handleLink.target = "_blank";
@@ -334,7 +348,7 @@
 
     var legend = el("div", "heatmap__legend");
     legend.setAttribute("aria-hidden", "true");
-    legend.appendChild(el("span", "", "less"));
+    legend.appendChild(el("span", "", isId ? "sedikit" : "less"));
     [emptyColor].concat(colors).forEach(function (c) {
       var sw = el("span", "heatmap__legend-swatch");
       sw.style.width = CELL + "px";
@@ -343,7 +357,7 @@
       sw.style.background = c;
       legend.appendChild(sw);
     });
-    legend.appendChild(el("span", "", "more"));
+    legend.appendChild(el("span", "", isId ? "banyak" : "more"));
     heatmapFooter.appendChild(legend);
     heatmapEl.appendChild(heatmapFooter);
 
@@ -354,9 +368,9 @@
     var statsList = el("dl", "ga-stats");
     statsList.setAttribute("data-layout", "inline");
     var statItems = [
-      { value: stats.activeDays, label: "active days" },
-      { value: stats.longestStreak, label: "day streak" },
-      { value: stats.peak, label: "on best day" }
+      { value: stats.activeDays, label: isId ? "hari aktif" : "active days" },
+      { value: stats.longestStreak, label: isId ? "rekor hari" : "day streak" },
+      { value: stats.peak, label: isId ? "di hari terbaik" : "on best day" }
     ];
     statItems.forEach(function (item) {
       var wrap = el("div", "ga-stat-item");
@@ -403,7 +417,7 @@
   if (typeof MutationObserver !== "undefined") {
     new MutationObserver(function () {
       render();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-lang"] });
 
     var main = document.querySelector("main.E0kJGG_content");
     if (main) {
